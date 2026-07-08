@@ -1,19 +1,20 @@
 # wiki-dpr-disk-rescore-benchmark
 
-Harness and published results for the wiki DPR / e5 disk-rescore benchmark described
-in the Qdrant blog post on Elasticsearch DiskBBQ.
+Benchmark harness and published results for disk-rescore vector search on
+[`kenhktsui/wiki_dpr_e5`](https://huggingface.co/datasets/kenhktsui/wiki_dpr_e5): 21M passages,
+768-dimensional e5-base-v2 embeddings, recall@100 over 10,000 queries.
 
-At recall@100 ≈ 0.96, TurboQuant 4-bit with two-stage bounded rescore and
-`async_scorer=true` outperforms Elasticsearch's published DiskBBQ numbers:
+Configuration: TurboQuant 4-bit, originals on disk, `async_scorer` enabled, two rescore
+patterns swept across `hnsw_ef` at oversampling=1.
 
-| Configuration | Nodes | Recall@100 | QPS | Avg latency | P99 |
-|---------------|-------|----------:|----:|------------:|----:|
-| Elasticsearch DiskBBQ (published) | 3 × 7 vCPU / 26 GB, RF=2 | 0.9599 | 32.4 | 122.6 ms | 184.3 ms |
-| Qdrant two-stage Pattern B | 3 × 2 vCPU / 8 GB, RF=1 | 0.9596 | **67.2** | **59.5 ms** | 86.0 ms |
-| Qdrant two-stage Pattern B | 3 × 4 vCPU / 16 GB, RF=1 | 0.9596 | **111.9** | **35.7 ms** | 83.1 ms |
+## Published results (~0.96 recall@100, Pattern B, closed-loop concurrency 4)
 
-Elastic reference values are from Elastic Search Labs (June 2026). Qdrant rows are
-from `results/published/` on the same dataset and load model.
+| Cluster | Recall@100 | QPS | Avg latency | P99 |
+|---------|----------:|----:|------------:|----:|
+| 3 × 2 vCPU / 8 GB per node, RF=1 | 0.9596 | **67.2** | **59.5 ms** | 86.0 ms |
+| 3 × 4 vCPU / 16 GB per node, RF=1 | 0.9596 | **111.9** | **35.7 ms** | 83.1 ms |
+
+Full sweeps (Patterns A and B) are in `results/published/`.
 
 ## Quick start
 
@@ -39,8 +40,8 @@ scripts/run_profile.sh qdrant_2vcpu8gb   # or qdrant_4vcpu16gb
 | `scripts/load_data.py` | Load `kenhktsui/wiki_dpr_e5` (21M × 768d) |
 | `scripts/run_profile.sh` | Run a named profile from `configs/runs/` |
 | `configs/qdrant_config.yaml` | Self-hosted `async_scorer` toggle |
-| `configs/node_specs.json` | Node sizing reference |
-| `configs/runs/qdrant_2vcpu8gb.env` | Small-node profile (blog headline row) |
+| `configs/node_specs.json` | Reference node sizing for published runs |
+| `configs/runs/qdrant_2vcpu8gb.env` | Small-node profile |
 | `configs/runs/qdrant_4vcpu16gb.env` | Large-node profile |
 | `results/published/qdrant_2vcpu8gb.csv` | Published results — 3 × 2 vCPU / 8 GB |
 | `results/published/qdrant_4vcpu16gb.csv` | Published results — 3 × 4 vCPU / 16 GB |
@@ -48,10 +49,12 @@ scripts/run_profile.sh qdrant_2vcpu8gb   # or qdrant_4vcpu16gb
 
 ## Rescore patterns
 
-- **Pattern A** — single-stage rescore (Elastic's Qdrant query shape in their benchmark)
-- **Pattern B** — two-stage prefetch + bounded rescore (Qdrant documented approach)
+- **Pattern A** — single-stage rescore: quantized HNSW pre-selects, engine rescores
+  against on-disk originals in one call
+- **Pattern B** — two-stage rescore: prefetch an oversampled candidate set from in-RAM
+  quantized vectors, then rescore a bounded set against on-disk originals
 
-Both patterns are swept in every run. Blog headline numbers use Pattern B at
+Both patterns are swept in every run. Headline numbers above use Pattern B at
 `hnsw_ef=50`, oversampling=1.
 
 ## Not included

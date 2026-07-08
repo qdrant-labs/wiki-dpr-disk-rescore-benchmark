@@ -3,8 +3,8 @@
 TurboQuant 4-bit disk-rescore benchmark for wiki DPR / e5.
 
 Sweeps hnsw_ef over {50,100,150,200,256} with oversampling=1 for both rescore patterns:
-  Pattern A  single-stage rescore (Elastic's Qdrant query shape)
-  Pattern B  two-stage prefetch + bounded rescore (Qdrant documented approach)
+  Pattern A  single-stage rescore
+  Pattern B  two-stage prefetch + bounded rescore
 
 Each operating point runs recall@100, closed-loop load (concurrency 4, 120 s), and
 open-loop load (32 QPS target).
@@ -41,10 +41,6 @@ _REST_FALLBACK_WARNED = False
 
 DIM = 768
 N_POINTS = 21_015_300
-
-ELASTIC_ES = {
-    0.96: (122.6, 32.4),
-}
 
 
 def get_client():
@@ -228,7 +224,7 @@ def run_matrix(client, queries, rows):
 
 def print_summary(rows):
     print("\n" + "=" * 72)
-    print("SUMMARY  (~0.96 recall@100 vs Elastic ES published: 32.4 QPS, 122.6 ms)")
+    print("SUMMARY  (nearest to recall@100 ≈ 0.96)")
     print("=" * 72)
     target = 0.96
     for pat in ("A", "B"):
@@ -236,11 +232,10 @@ def print_summary(rows):
         if not grp:
             continue
         closest = min(grp, key=lambda r: abs(r["recall"] - target))
-        el_avg, el_qps = ELASTIC_ES[target]
         print(
             f"  pattern {pat} ef={closest['ef']} recall={closest['recall']:.4f}  "
             f"qps={closest['closed_qps']} avg={closest['closed_avg_ms']}ms  "
-            f"| Elastic ES: {el_qps} QPS, {el_avg} ms"
+            f"p99={closest['closed_p99_ms']}ms"
         )
 
 

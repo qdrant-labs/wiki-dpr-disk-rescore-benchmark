@@ -4,18 +4,17 @@ Shared run-engine for the wiki DPR disk-rescore benchmark. All queries
 drive searches through this module so the two rescore patterns, both load models, and
 recall@100 are defined in exactly one place.
 
-Patterns (Section 6 of the request):
+Patterns:
   A  single-stage: quantized index pre-selects, engine rescores against originals in one
-     call (params.quantization.rescore + oversampling). Elastic's pattern, run our way.
+     call (params.quantization.rescore + oversampling).
   B  two-stage: Query-API prefetch pulls an oversampled set from the in-RAM quantized
      vectors (rescore off), then the outer query rescores that bounded set against the
-     on-disk originals. Qdrant's documented large-scale-search pattern.
+     on-disk originals.
 
-Load models (Section 9):
-  closed-loop: fixed client concurrency, back-to-back queries. Matches Elastic's harness;
-     reports latency (avg/p95/p99) and QPS together.
-  open-loop:   Poisson arrivals at a target rate, dispatched regardless of completion.
-     Reports achieved QPS and tail latency under load; sweep the rate to find saturation.
+Load models:
+  closed-loop: fixed client concurrency, back-to-back queries; reports latency
+     (avg/p95/p99) and QPS together.
+  open-loop:   Poisson arrivals at a target rate; reports achieved QPS and tail latency.
 
 Latency is client-side end-to-end, so run this ON the benchmark node next to the cluster.
 """
@@ -40,7 +39,7 @@ class SearchConfig:
     pattern: str               # "A" or "B"
     ef: int
     rescore: bool
-    oversampling: float | None  # rescore oversampling factor; 1.0 for blog runs
+    oversampling: float | None  # rescore oversampling factor; 1.0 for default runs
 
 
 def build_query_kwargs(collection, vec, cfg: SearchConfig):

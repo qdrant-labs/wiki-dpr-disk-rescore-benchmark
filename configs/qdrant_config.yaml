@@ -4,8 +4,8 @@ storage:
   storage_path: /qdrant/storage
   on_disk_payload: true
   performance:
-    # io_uring async disk reader for rescore. TRUE = Qdrant as intended.
-    # Set FALSE to reproduce Elastic's crippled config for the before/after.
+    # io_uring async disk reader for rescore.
+    # Set false to measure single-stage rescore without async disk reads.
     async_scorer: true
 service:
   http_port: 6333

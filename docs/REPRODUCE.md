@@ -1,6 +1,6 @@
 # Reproduction Guide
 
-Reproduce the blog benchmark on your own Qdrant cluster.
+Run the wiki DPR / e5 disk-rescore benchmark on your own Qdrant cluster.
 
 ## Prerequisites
 
@@ -83,7 +83,7 @@ queries before the full ef sweep.
 
 ## 4. Run the benchmark
 
-Two profiles match the blog's cluster sizes:
+Two profiles correspond to the published cluster sizes:
 
 | Profile | Cluster |
 |---------|---------|
@@ -99,19 +99,19 @@ scripts/run_profile.sh qdrant_4vcpu16gb
 Each profile sweeps `hnsw_ef` ∈ {50, 100, 150, 200, 256} with oversampling=1,
 running both Pattern A and Pattern B at each point. Load model:
 
-- **Closed-loop:** concurrency 4, 120 s per point (primary comparison metric)
-- **Open-loop:** 32 QPS target, 120 s (saturation check)
+- **Closed-loop:** concurrency 4, 120 s per point
+- **Open-loop:** 32 QPS target, 120 s
 
 Output is written to `results/qdrant_2vcpu8gb/` or `results/qdrant_4vcpu16gb/`.
 
-Run the harness from a client machine with low network latency to the cluster,
-matching Elastic's client-and-server separation.
+Run the harness from a separate client machine with low network latency to the
+cluster so latency reflects server-side performance.
 
 ## Customization
 
 ### Replication factor
 
-Published runs used **RF=1**. To match a different replication factor, set it when
+Published runs used **RF=1**. To use a different replication factor, set it when
 the collection is first created — before loading data. In `scripts/load_data.py`,
 add `replication_factor=N` to the `client.create_collection(...)` call:
 
