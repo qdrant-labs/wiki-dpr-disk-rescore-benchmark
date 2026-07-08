@@ -1,0 +1,24 @@
+{
+  "elastic_per_pod": {
+    "vcpu": 7,
+    "ram_gb": 26,
+    "nodes": 3,
+    "replication_factor": 2,
+    "note": "Elastic published baseline"
+  },
+  "qdrant_small_per_node": {
+    "vcpu": 2,
+    "ram_gb": 8,
+    "nodes": 3,
+    "replication_factor": 1,
+    "published_file": "results/published/qdrant_2vcpu8gb.csv"
+  },
+  "qdrant_large_per_node": {
+    "vcpu": 4,
+    "ram_gb": 16,
+    "disk_gb": 64,
+    "nodes": 3,
+    "replication_factor": 1,
+    "published_file": "results/published/qdrant_4vcpu16gb.csv"
+  }
+}

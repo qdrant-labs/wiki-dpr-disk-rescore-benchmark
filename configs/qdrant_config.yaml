@@ -1,0 +1,12 @@
+# Qdrant 1.18 self-hosted config for the wiki DPR disk-rescore benchmark.
+# Toggle storage.performance.async_scorer, restart Qdrant, then rerun.
+storage:
+  storage_path: /qdrant/storage
+  on_disk_payload: true
+  performance:
+    # io_uring async disk reader for rescore. TRUE = Qdrant as intended.
+    # Set FALSE to reproduce Elastic's crippled config for the before/after.
+    async_scorer: true
+service:
+  http_port: 6333
+  grpc_port: 6334

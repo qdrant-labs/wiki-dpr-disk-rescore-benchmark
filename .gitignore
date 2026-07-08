@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Benchmark inputs (large; obtain separately — see docs/REPRODUCE.md)
+queries.parquet
+
+# Loader caches and checkpoints
+.ckpt_wiki_dpr_e5/
+.shard_cache/
+
+# Ad-hoc run output (published CSVs in results/published/ are committed)
+results/*/
+!results/published/
+
+# Secrets
+.env
+*.pem
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

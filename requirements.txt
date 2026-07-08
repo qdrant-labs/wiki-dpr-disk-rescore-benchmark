@@ -1,0 +1,4 @@
+# Harness (benchmark, load, dryrun)
+qdrant-client>=1.18.0
+pyarrow>=14.0.0
+huggingface_hub>=0.20.0
